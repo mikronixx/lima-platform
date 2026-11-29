@@ -3,6 +3,6 @@ profile: safety
 offline: true
 exclude_paths:
   - .venv/
-  - poc/
+  - legacy/
 warn_list:
   - var-naming[no-role-prefix]
