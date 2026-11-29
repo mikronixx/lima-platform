@@ -30,8 +30,6 @@ venv:
 
 vm: venv ## socket_vmnet + dhcp + dns, create mydev00
 	$(PLAYBOOK) -K playbooks/create_vm.yml
-	limactl start --name $(VM) single-vm/$(VM).yml -y
-	limactl restart $(VM)
 
 vm-clean: venv ## delete mydev00 and its /etc/hosts entries
 	-limactl delete --force $(VM)
