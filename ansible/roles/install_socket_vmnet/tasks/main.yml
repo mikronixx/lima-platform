@@ -35,6 +35,7 @@
     force: true
 - name: Build socket_vmnet
   community.general.make:
+  args:
     chdir: '{{ repo_dir }}'
 - name: Install socket_vmnet binaries
   ansible.builtin.command: make PREFIX={{ prefix_dir }} install.bin

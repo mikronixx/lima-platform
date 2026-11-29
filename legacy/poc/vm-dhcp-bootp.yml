@@ -23,5 +23,5 @@ provision:
       set -eux
       apt-get update
       apt-get install -y qemu-guest-agent openssh-server curl ca-certificates net-tools
-      apt-get full-upgrade -y 
+      apt-get full-upgrade -y
       systemctl enable --now ssh || systemctl enable --now sshd || true
