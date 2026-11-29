@@ -1,12 +1,21 @@
 version: 2
 updates:
   - package-ecosystem: "pip"
-    directories: ["/", "/ansible"]
+    directory: "/ansible"
     schedule:
       interval: "weekly"
     groups:
       ansible:
         patterns: ["*"]            # ansible + ansible-core bumped together in one PR
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: "pip"
+    directory: "/"                 # requirements-pre-commit.txt (the pre-commit tool)
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -15,11 +24,15 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    cooldown:
+      default-days: 7
 
-  - package-ecosystem: "pre-commit"
+  - package-ecosystem: "pre-commit"  # the hooks in .pre-commit-config.yaml
     directory: "/"
     schedule:
       interval: "weekly"
     groups:
       hooks:
         patterns: ["*"]
+    cooldown:
+      default-days: 7
