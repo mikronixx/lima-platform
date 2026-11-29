@@ -34,7 +34,7 @@
     version: master
     force: true
 - name: Build socket_vmnet
-  community.general.make:
+  ansible.builtin.command: make
   args:
     chdir: '{{ repo_dir }}'
 - name: Install socket_vmnet binaries
