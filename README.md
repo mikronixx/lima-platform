@@ -123,8 +123,7 @@ limactl delete vm-dhcp-bootp --force
 
 ## Roadmap
 
-- Ansible refactor to address the current requirement for 2x ansible.cfg
-- Possible Ansible refactor to include limactl commands to build VMs and Kubernetes clusters
+- Update README to include Makefile and Ansible refactor to move limactl commands into ansible
 
 ## References
 
