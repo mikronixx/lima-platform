@@ -1,4 +1,10 @@
 ---
+- name: Delete the Lima VM
+  hosts: dev
+  gather_facts: false
+  become: false
+  roles: [remove_lima_vm]
+
 - name: Remove DNS Infra for a vm
   hosts: localhost
   connection: local

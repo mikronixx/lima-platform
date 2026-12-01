@@ -1,0 +1,7 @@
+---
+- name: Delete the Lima VM
+  ansible.builtin.command: limactl delete --force {{ inventory_hostname }}
+  delegate_to: localhost
+  register: lima_delete
+  changed_when: lima_delete.rc == 0
+  failed_when: false
