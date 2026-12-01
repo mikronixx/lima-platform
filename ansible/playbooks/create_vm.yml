@@ -6,7 +6,7 @@
   become_method: ansible.builtin.sudo
   roles: [install_socket_vmnet, create_bootp, create_fake_dns_vm]
 
-- name: Create the Lima VM
+- name: Create Lima VM
   hosts: dev
   gather_facts: false
   become: false

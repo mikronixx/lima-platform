@@ -3,8 +3,6 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
-VM          := mydev00
-NODES       := k8scp000 k8sw000 k8sw001
 ANSIBLE_DIR := ansible
 VENV        := $(abspath $(ANSIBLE_DIR)/.venv)
 PLAYBOOK     = cd "$(ANSIBLE_DIR)" && PATH="$(VENV)/bin:$$PATH" ansible-playbook
