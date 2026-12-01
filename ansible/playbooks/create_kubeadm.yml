@@ -1,6 +1,6 @@
 ---
 - name: Configure prerequisites on all nodes
-  hosts: all
+  hosts: k8s_cluster
   become: true
   roles: [install_kubeadm_prereqs]
   vars_files: [../group_vars/all.yml]

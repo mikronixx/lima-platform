@@ -1,8 +1,12 @@
 ---
-- name: Create and start {{ lima_vm_name }}
-  ansible.builtin.command: limactl start --name {{ lima_vm_name }} {{ lima_vm_yaml }} -y
+- name: Create and start the Lima VM
+  ansible.builtin.command:
+    cmd: limactl start --name {{ inventory_hostname }} -y -
+    stdin: "{{ lookup('ansible.builtin.template', 'lima.yml.j2') }}"
+  delegate_to: localhost
   changed_when: true
 
-- name: Restart onto the new kernel {{ lima_vm_name }}
-  ansible.builtin.command: limactl restart {{ lima_vm_name }}
+- name: Restart onto the new kernel
+  ansible.builtin.command: limactl restart {{ inventory_hostname }}
+  delegate_to: localhost
   changed_when: true

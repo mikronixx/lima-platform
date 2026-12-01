@@ -1,3 +1,1 @@
 ---
-lima_vm_name: mydev00
-lima_vm_yaml: "{{ playbook_dir }}/../../single-vm/{{ lima_vm_name }}.yml"

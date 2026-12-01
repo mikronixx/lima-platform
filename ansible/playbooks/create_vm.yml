@@ -7,7 +7,7 @@
   roles: [install_socket_vmnet, create_bootp, create_fake_dns_vm]
 
 - name: Create the Lima VM
-  hosts: localhost
-  connection: local
+  hosts: dev
+  gather_facts: false
   become: false
   roles: [create_lima_vm]

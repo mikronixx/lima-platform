@@ -5,3 +5,9 @@
   become: true
   become_method: ansible.builtin.sudo
   roles: [install_socket_vmnet, create_bootp, create_fake_dns_k8s]
+
+- name: Create the Lima cluster VMs
+  hosts: k8s_cluster
+  gather_facts: false
+  become: false
+  roles: [create_lima_vm]
