@@ -37,8 +37,6 @@ vm-clean: venv ## delete mydev00 and its /etc/hosts entries
 
 k8s: venv ## socket_vmnet + dhcp + dns, 3 nodes, kubeadm
 	$(PLAYBOOK) -K playbooks/create_cluster.yml
-	for n in $(NODES); do limactl start --name $$n k8snodes/$$n.yml -y; done
-	for n in $(NODES); do limactl restart $$n; done
 	$(PLAYBOOK) playbooks/create_kubeadm.yml
 
 k8s-clean: venv ## delete the 3 nodes, their dhcp and /etc/hosts entries
