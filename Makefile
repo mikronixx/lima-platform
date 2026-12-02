@@ -10,7 +10,7 @@ PLAYBOOK     = cd "$(ANSIBLE_DIR)" && PATH="$(VENV)/bin:$$PATH" ansible-playbook
 .PHONY: help test clean venv vm vm-clean k8s k8s-clean
 
 help: ## show this help
-	@awk -F':.*## ' '/^[a-z][a-z-]*:.*## /{printf "  make %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F':.*## ' '/^[a-zA-Z0-9_-]+:.*## /{printf "  make %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 test: ## run pre-commit on the whole repo
 	pre-commit run --all-files --show-diff-on-failure
