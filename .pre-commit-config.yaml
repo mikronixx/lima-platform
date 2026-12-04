@@ -15,7 +15,7 @@ repos:
     rev: b5609548ec49df35aabb89b6cb71de8f398cd195  # frozen: v26.11.1
     hooks:
       - id: ansible-lint
-        language_version: python3.14
+        language_version: python3.15
         files: ^ansible/.*\.(yaml|yml)$
         args: [--project-dir=ansible]
         additional_dependencies:
