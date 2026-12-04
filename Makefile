@@ -12,21 +12,21 @@ PLAYBOOK     = cd "$(ANSIBLE_DIR)" && PATH="$(VENV)/bin:$$PATH" ansible-playbook
 help: ## show this help
 	@awk -F':.*## ' '/^[a-zA-Z0-9_-]+:.*## /{printf "  make %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-test: ## run pre-commit on the whole repo
-	pre-commit run --all-files --show-diff-on-failure
+test: venv ## run pre-commit on the whole repo
+	"$(VENV)/bin/pre-commit" run --all-files --show-diff-on-failure
 
 clean: ## remove venv, Python/Ansible caches, pre-commit envs (VMs untouched)
 	rm -rf "$(VENV)" .ansible ansible/.ansible
 	find . -path ./.git -prune -o -name __pycache__ -type d -prune -exec rm -rf {} +
 	find . -path ./.git -prune -o \( -name '*.py[co]' -o -name '*.retry' \) -type f -delete
-	-pre-commit clean
 
 venv:
 	@test -x "$(VENV)/bin/ansible-playbook" || { \
 	  python3 -m venv "$(VENV)" && \
 	  "$(VENV)/bin/pip" install --quiet --require-hashes \
 	    -r "$(ANSIBLE_DIR)/requirements.txt" \
-	    -r requirements.txt; }
+	    -r requirements.txt && \
+	  "$(VENV)/bin/pre-commit" clean; }
 
 vm: venv ## socket_vmnet + dhcp + dns, create mydev00
 	$(PLAYBOOK) -K playbooks/create_vm.yml
