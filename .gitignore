@@ -36,3 +36,4 @@ Thumbs.db
 Desktop.ini
 ansible/.venv/
 TODO.md
+ansible/collections/
