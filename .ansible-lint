@@ -4,5 +4,6 @@ offline: true
 exclude_paths:
   - .venv/
   - legacy/
+  - ansible/collections/
 warn_list:
   - var-naming[no-role-prefix]
