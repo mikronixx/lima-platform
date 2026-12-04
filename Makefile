@@ -24,7 +24,9 @@ clean: ## remove venv, Python/Ansible caches, pre-commit envs (VMs untouched)
 venv:
 	@test -x "$(VENV)/bin/ansible-playbook" || { \
 	  python3 -m venv "$(VENV)" && \
-	  "$(VENV)/bin/pip" install --quiet --require-hashes -r "$(ANSIBLE_DIR)/requirements.txt"; }
+	  "$(VENV)/bin/pip" install --quiet --require-hashes \
+	    -r "$(ANSIBLE_DIR)/requirements.txt" \
+	    -r requirements.txt; }
 
 vm: venv ## socket_vmnet + dhcp + dns, create mydev00
 	$(PLAYBOOK) -K playbooks/create_vm.yml
