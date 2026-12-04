@@ -4,7 +4,7 @@ default_language_version:
 exclude: ^legacy/
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
     hooks:
       - id: check-merge-conflict
       - id: check-yaml
@@ -12,7 +12,7 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
   - repo: https://github.com/ansible/ansible-lint
-    rev: v26.11.1
+    rev: b5609548ec49df35aabb89b6cb71de8f398cd195  # frozen: v26.11.1
     hooks:
       - id: ansible-lint
         language_version: python3.14
@@ -21,12 +21,12 @@ repos:
         additional_dependencies:
           - ansible==15.1.0  # keep in sync with ansible/requirements.txt (Dependabot won't bump this)
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.3
+    rev: 57b21406f092110c18776e39b0bda50d37c945c8  # frozen: v2.4.3
     hooks:
       - id: codespell
         files: \.md$
         args: [--ignore-words=.codespellignore]
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.33.1
+    rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8  # frozen: v1.33.1
     hooks:
       - id: zizmor
