@@ -144,5 +144,7 @@
     name: [kubelet, kubeadm, kubectl]
     update_cache: true
 - name: Hold k8s packages
-  ansible.builtin.command: apt-mark hold kubelet kubeadm kubectl
-  ignore_errors: true
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: [kubelet, kubeadm, kubectl]
