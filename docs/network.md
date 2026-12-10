@@ -1,37 +1,67 @@
 # Networks in Lima VMs
 
-When you run Lima with the `vz` virtualization type on macOS, networking works a little differently than with `qemu`.
+Every VM in this repo uses `vmType: vz` (Apple's [Virtualization.framework](https://developer.apple.com/documentation/virtualization)) and is attached to a shared network provided by [socket_vmnet](https://github.com/lima-vm/socket_vmnet). This page explains how VMs get predictable IPs and names.
 
 ______________________________________________________________________
 
-## Local `vz` Virtualization
+## Two interfaces per VM
 
-- Lima uses Apple’s [Virtualization.framework](https://developer.apple.com/documentation/virtualization) (`vmType: vz`) to run the VM.
-- With `vz`, the VM’s network interface is automatically bridged into a **local DHCP service** provided by Lima.
-- This means the guest VM does not have a static IP baked in — it requests one via DHCP at boot.
+Each VM has two network interfaces:
+
+| Interface | Network | Used for |
+|-----------|---------|----------|
+| `eth0` | Lima's default network | Outbound internet access. `limactl shell` and port forwarding are handled by Lima and don't depend on the shared network. |
+| `lima0` | socket_vmnet shared network, `192.168.105.0/24` | Node-to-node traffic and `ssh` from your Mac. This is the IP every host below is known by. |
+
+The shared network comes from this line in the VM template (`ansible/roles/create_lima_vm/templates/lima.yml.j2`):
+
+```yaml
+networks:
+  - lima: shared
+    macAddress: {{ lima_mac }}  # must match /etc/bootptab
+```
 
 ______________________________________________________________________
 
-## DHCP and MAC Addresses
+## DHCP and MAC addresses
 
-- Each VM must have a **stable MAC address** so that DHCP will always hand back the **same IP**.
-- In our setup, the MAC addresses in the YAML (`de:ad:be:ef:00:01`, etc.) line up with the entries in `/etc/bootptab`.
-- This ensures that:
-  - The VM always comes up with the same IP address.
-  - Other nodes (and your host) can reliably connect to it by that IP or by the hostname we assign.
+- IPs on the shared network are handed out by **macOS's own DHCP server, `bootpd`**, not by Lima.
+- `bootpd` reads reservations from **`/etc/bootptab`** on your Mac. `make vm` and `make k8s` write that file and restart `bootpd`.
+- Each VM is created with a **fixed MAC address** (`de:ad:be:ef:00:0x`). The reservation in `/etc/bootptab` maps that MAC to a fixed IP, so a VM always comes up at the same address.
 
 ______________________________________________________________________
 
-## Why `qemu-guest-agent` is needed
+## Hosts
 
-- The package [**`qemu-guest-agent`**](https://www.qemu.org/docs/master/interop/qemu-ga.html) is installed in provisioning.
-- Even though we are using `vz`, Lima relies on the guest agent to retrieve runtime details like the **assigned IP address**.
-- Without it, Lima cannot easily report the VM’s IP back to the host, which breaks convenience features like `limactl shell` or quick SSH access.
+| Host | IP | MAC | Created by |
+|------|----|-----|------------|
+| `mydev00` | 192.168.105.105 | de:ad:be:ef:00:05 | `make vm` |
+| `k8scp000` | 192.168.105.101 | de:ad:be:ef:00:01 | `make k8s` (control plane) |
+| `k8sw000` | 192.168.105.102 | de:ad:be:ef:00:02 | `make k8s` (worker) |
+| `k8sw001` | 192.168.105.103 | de:ad:be:ef:00:03 | `make k8s` (worker) |
+
+These are defined in `ansible/inventory/inventory.ini`.
+
+______________________________________________________________________
+
+## Name resolution
+
+There is no DNS server; names resolve through `/etc/hosts`:
+
+- **On your Mac:** `make vm` / `make k8s` add the hosts above to `/etc/hosts`. `make vm-clean` / `make k8s-clean` remove them.
+- **Inside the VMs:** on first boot, each VM adds its own entry (and, for the cluster, the other nodes' entries) to its `/etc/hosts`.
+
+______________________________________________________________________
+
+## Kubernetes pod network
+
+The cluster's pod network is `10.168.0.0/16` (set in `ansible/group_vars/all.yml`). It is chosen so it does not overlap the `192.168.105.0/24` node network. Calico is the CNI.
 
 ______________________________________________________________________
 
 ## Summary
 
-- `vz` VMs get their IP via DHCP from Lima’s internal network service.
-- MAC addresses are fixed in the config so DHCP gives predictable IPs, matching `/etc/bootptab`.
-- `qemu-guest-agent` is required so Lima can query and return the current IP of the VM to the host.
+- VMs use `vz` and attach to socket_vmnet's shared network (`192.168.105.0/24`) alongside Lima's default network.
+- macOS `bootpd` assigns shared-network IPs from `/etc/bootptab`, keyed on each VM's fixed MAC address, so IPs are predictable.
+- Hostnames resolve through `/etc/hosts`, on the Mac and inside each VM.
+- Pods use `10.168.0.0/16`, separate from the node network.
