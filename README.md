@@ -23,12 +23,22 @@ Lima Platform provides a simple, automation-first way to spin up Linux virtual m
 
 ## Requirements
 
-- macOS 14+
-- Apple Silicon
+- macOS 14+ on Apple Silicon
+- Admin rights on the Mac (`make vm` / `make k8s` prompt for your sudo password)
 - Homebrew
+- Xcode Command Line Tools (`make`, `git`, compiler; used to build socket_vmnet)
 - Lima ≥ 1.2.x
+- Go: install with Homebrew (`brew install go`) or the installer from [go.dev/dl](https://go.dev/dl/)
 - Python 3.15
-- socket_vmnet
+
+socket_vmnet is not a prerequisite: `make vm` and `make k8s` build and install it for you.
+
+```bash
+xcode-select --install
+brew install lima
+brew install go  # or use the installer from https://go.dev/dl/
+go version       # verify
+```
 
 ## Setup
 
