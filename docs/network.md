@@ -1,5 +1,7 @@
 # Networks in Lima VMs
 
+> **Ephemeral, localhost only.** Everything described here is a throwaway environment on a single Mac. Not hardened; not for shared, long-lived, or production use.
+
 Every VM in this repo uses `vmType: vz` (Apple's [Virtualization.framework](https://developer.apple.com/documentation/virtualization)) and is attached to a shared network provided by [socket_vmnet](https://github.com/lima-vm/socket_vmnet). This page explains how VMs get predictable IPs and names.
 
 ______________________________________________________________________
