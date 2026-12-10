@@ -16,26 +16,19 @@
   ansible.builtin.file:
     path: '{{ kube_home }}/.kube'
     state: directory
-    mode: '0755'
+    mode: '0700'
     owner: '{{ kube_user }}'
     group: '{{ kube_user }}'
   become: false
-- name: Copy admin.conf to temp location readable by user
+- name: Install kubeconfig (cluster-admin credentials, owner-only)
   ansible.builtin.copy:
     src: /etc/kubernetes/admin.conf
-    dest: /tmp/admin.conf
-    remote_src: true
-    mode: '0644'
-  become: true
-- name: Install kubeconfig
-  ansible.builtin.copy:
-    src: /tmp/admin.conf
     dest: '{{ kube_home }}/.kube/config'
     remote_src: true
-    mode: '0644'
+    mode: '0600'
     owner: '{{ kube_user }}'
     group: '{{ kube_user }}'
-  become: false
+  become: true
 - name: Install Calico
   ansible.builtin.shell: |
     kubectl apply -f {{ calico_manifest_url }} --kubeconfig {{ kube_home }}/.kube/config
