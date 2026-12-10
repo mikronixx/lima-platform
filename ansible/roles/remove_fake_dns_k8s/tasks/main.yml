@@ -2,6 +2,6 @@
 - name: Ensure cluster hosts are absent from /etc/hosts
   ansible.builtin.lineinfile:
     path: /etc/hosts
-    line: '{{ item.ip }} {{ item.name }}'
+    line: "{{ hostvars[item].ansible_host }} {{ item }}"
     state: absent
-  loop: '{{ hosts_entries }}'
+  loop: "{{ groups[dns_group] }}"
