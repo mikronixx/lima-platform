@@ -11,7 +11,6 @@ Lima Platform provides a simple, automation-first way to spin up Linux virtual m
 ## What You Get
 
 - One-command provisioning of Linux virtual machines
-- Multi-node Linux VM clusters
 - Kubernetes clusters bootstrapped via kubeadm
 - Consistent L2 networking using socket_vmnet
 - Simple Makefile-driven lifecycle operations:
@@ -90,6 +89,7 @@ for n in k8scp000 k8sw000 k8sw001; do limactl stop $n; done
 for n in k8scp000 k8sw000 k8sw001; do limactl restart $n; done
 make k8s-clean  # deletes the 3 nodes and their /etc/hosts entries
 ```
+
 ## Using the poc code, if you must
 
 ```bash
