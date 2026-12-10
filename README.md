@@ -50,6 +50,19 @@ git clone git@github.com:mikronixx/lima-platform.git
 git clone https://github.com/mikronixx/lima-platform.git
 ```
 
+## Make targets
+
+Run `make help` to list them.
+
+| Target | What it does |
+|--------|--------------|
+| `make vm` | Sets up socket_vmnet, DHCP and `/etc/hosts`, then creates `mydev00` |
+| `make vm-clean` | Deletes `mydev00` and its `/etc/hosts` entry |
+| `make k8s` | Sets up socket_vmnet, DHCP and `/etc/hosts`, creates the 3 nodes, and installs Kubernetes with kubeadm |
+| `make k8s-clean` | Deletes the 3 nodes and their `/etc/hosts` entries |
+| `make test` | Runs the pre-commit checks (lint, YAML, spelling, secrets) on the whole repo |
+| `make clean` | Removes the Python virtualenv and caches; VMs are not touched |
+
 ## What this changes on your Mac
 
 `make vm` and `make k8s` ask for your sudo password and change these files on your Mac:
@@ -62,6 +75,29 @@ git clone https://github.com/mikronixx/lima-platform.git
 | `/etc/hosts` | Host entries added for the VMs you create | Yes |
 | `/tmp/socket_vmnet` | Source checkout used for the build | No |
 | `~/.lima/<vm name>` | Lima's own files for each VM | Yes |
+
+## Resources
+
+Each VM gets 2 CPUs, 4 GiB of RAM and a 20 GiB disk.
+
+| What you run | VMs | RAM | Disk |
+|--------------|-----|-----|------|
+| `make vm` | 1 | 4 GiB | 20 GiB |
+| `make k8s` | 3 | 12 GiB | 60 GiB |
+| Both | 4 | 16 GiB | 80 GiB |
+
+Disk images grow as they are used, so actual disk use starts lower.
+
+## What gets installed
+
+| Component | Version | Where to change it |
+|-----------|---------|--------------------|
+| Guest OS | Debian 13 (trixie), latest cloud image | `ansible/roles/create_lima_vm/templates/lima.yml.j2` |
+| Kubernetes (kubeadm, kubelet, kubectl) | Latest v1.35.x | `k8s_repo_version` in `ansible/group_vars/all.yml` |
+| Calico (CNI) | v3.33.1 | `calico_manifest_url` in `ansible/group_vars/all.yml` |
+| Pod network | `10.168.0.0/16` | `pod_network_cidr` in `ansible/group_vars/all.yml` |
+| containerd | Latest `containerd.io` from Docker's apt repo | `ansible/roles/install_kubeadm_prereqs/tasks/main.yml` |
+| VM size (CPU, RAM, disk) | 2 CPUs, 4 GiB, 20 GiB | `ansible/roles/create_lima_vm/templates/lima.yml.j2` |
 
 ## Create a single VM
 Creates a fully configured VM using Lima with networking, hostname setup, and package updates.
