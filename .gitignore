@@ -24,7 +24,9 @@
 .LSOverride
 .cache/
 .idea/
+.lycheecache
 .mypy_cache/
+.python-version
 .venv/
 .vscode/
 Desktop.ini
