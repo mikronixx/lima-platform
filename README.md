@@ -4,6 +4,8 @@
 
 Lima Platform provides a simple, automation-first way to spin up Linux virtual machines and multi-node Kubernetes clusters locally on Apple Silicon. It is designed for engineers who want fast, reproducible environments for infrastructure experimentation, platform engineering practice, and cluster operations. The focus is on repeatability, low friction, and operator-friendly workflows.
 
+> **Ephemeral, localhost only.** These VMs and clusters are throwaway environments for a single Mac. They are not hardened and not meant for shared, long-lived, or production use. When something breaks, delete and recreate (`make vm-clean` / `make k8s-clean`, then `make vm` / `make k8s`).
+
 ---
 
 ## What You Get
