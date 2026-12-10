@@ -42,13 +42,6 @@ go version       # verify
 
 ## Setup
 
-Install Lima with Homebrew
-
-```bash
-brew install lima
-limactl -v  # verify
-```
-
 Clone this repo:
 
 ```bash
@@ -57,11 +50,18 @@ git clone git@github.com:mikronixx/lima-platform.git
 git clone https://github.com/mikronixx/lima-platform.git
 ```
 
-### Installing socket_vmnet for network management
+## What this changes on your Mac
 
-```bash
-# No separate step: make vm and make k8s install socket_vmnet automatically.
-```
+`make vm` and `make k8s` ask for your sudo password and change these files on your Mac:
+
+| Path | What happens | Removed by `vm-clean` / `k8s-clean`? |
+|------|--------------|--------------------------------------|
+| `/opt/socket_vmnet` | socket_vmnet is built from source and installed here (reinstalled on every run) | No |
+| `/etc/sudoers.d/lima` | Lima's sudoers file, so Lima can start socket_vmnet | No |
+| `/etc/bootptab` | Overwritten with DHCP reservations for all four hosts (a timestamped backup is kept next to it) | No |
+| `/etc/hosts` | Host entries added for the VMs you create | Yes |
+| `/tmp/socket_vmnet` | Source checkout used for the build | No |
+| `~/.lima/<vm name>` | Lima's own files for each VM | Yes |
 
 ## Create a single VM
 Creates a fully configured VM using Lima with networking, hostname setup, and package updates.
