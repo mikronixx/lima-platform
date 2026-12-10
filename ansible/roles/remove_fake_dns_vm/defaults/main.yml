@@ -1,3 +1,2 @@
 ---
-hosts_entries:
-  - {ip: 192.168.105.105, name: mydev00}
+dns_group: dev
