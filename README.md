@@ -14,8 +14,9 @@ Lima Platform provides a simple, automation-first way to spin up Linux virtual m
 - Consistent L2 networking using socket_vmnet
 - Simple Makefile-driven lifecycle operations:
   - make vm
-  - make cluster-kubeadm
-  - make cluster-clean
+  - make vm-clean
+  - make k8s
+  - make k8s-clean
 
 > **Tested on:** Apple M3 Pro (12 cores, 36 GB RAM)
 
@@ -25,7 +26,7 @@ Lima Platform provides a simple, automation-first way to spin up Linux virtual m
 - Apple Silicon
 - Homebrew
 - Lima ≥ 1.2.x
-- Python ≥ 3.9.6
+- Python 3.15
 - socket_vmnet
 
 ## Setup
@@ -48,12 +49,7 @@ git clone https://github.com/mikronixx/lima-platform.git
 ### Installing socket_vmnet for network management
 
 ```bash
-# If you are creating a single VM or a Kubernetes cluster using the make commands below,
-# there is no need to run this step.
-# Included for informational purposes
-# make help for a full list of options
-cd lima-platform/
-make socket_vmnet_install
+# No separate step: make vm and make k8s install socket_vmnet automatically.
 ```
 
 ## Create a single VM
@@ -67,19 +63,11 @@ make vm  # Installs socket_vmnet, adds vm hostname to /etc/hosts, adds a MAC add
 ## Start, Stop, or Restart your VM
 Basic lifecycle operations for the VM created above.
 ```bash
-# make help for a full list of options
-cd lima-platform/
-make vm-start
-make vm-stop
-make vm-restart
-```
-
-## Create a 3 node cluster (no Kubernetes)
-Creates 3 fully configured VMs using Lima with networking, hostname setup, and package updates.
-```bash
-# make help for a full list of options
-cd lima-platform/
-make cluster # Installs socket_vmnet, adds hostnames to /etc/hosts, adds a bootptab file for DHCP,  creates a 3 node cluster, updates packages and reboots
+limactl start mydev00
+limactl stop mydev00
+limactl restart mydev00
+limactl shell mydev00
+make vm-clean  # deletes mydev00 and its /etc/hosts entry
 ```
 
 ## Create a 3 node kubeadm managed Kubernetes cluster
@@ -87,26 +75,25 @@ Creates a 3 node Kubernetes cluster using Lima with networking, hostname setup, 
 ```bash
 # make help for a full list of options
 cd lima-platform/
-make cluster-kubeadm # Installs socket_vmnet, adds hostnames to /etc/hosts, adds a bootptab file for DHCP,  creates a 3 node cluster, updates packages, reboots, and installs Kubernetes with kubeadm
-ssh k8sc000 # Welcome to your cluster!
+make k8s # Installs socket_vmnet, adds hostnames to /etc/hosts, adds a bootptab file for DHCP,  creates a 3 node cluster, updates packages, reboots, and installs Kubernetes with kubeadm
+ssh k8scp000 # Welcome to your cluster!
 watch "kubectl get pod -A" # it takes about 8 min for your cluster to be ready
 ```
 
 ## Start, Stop, or Restart your cluster
 Basic lifecycle operations for the cluster created above.
 ```bash
-# make help for a full list of options
-cd lima-platform/
-make cluster-start
-make cluster-stop
-make cluster-restart
+for n in k8scp000 k8sw000 k8sw001; do limactl start $n; done
+for n in k8scp000 k8sw000 k8sw001; do limactl stop $n; done
+for n in k8scp000 k8sw000 k8sw001; do limactl restart $n; done
+make k8s-clean  # deletes the 3 nodes and their /etc/hosts entries
 ```
 ## Using the poc code, if you must
 
 ```bash
 # Run from repo root, or adjust path as needed
 
-limactl create --name vm-dhcp-bootp ./poc/vm-dhcp-bootp.yml -y
+limactl create --name vm-dhcp-bootp ./legacy/poc/vm-dhcp-bootp.yml -y
 # Remove -y if you want to edit the configuration interactively
 limactl start vm-dhcp-bootp
 limactl shell vm-dhcp-bootp
@@ -130,4 +117,4 @@ limactl delete vm-dhcp-bootp --force
 - [Lima documentation](https://github.com/lima-vm/lima)
 - [Lima configuration YAML example](https://github.com/lima-vm/lima/blob/master/templates/default.yaml)
 - [socket_vmnet (network helper)](https://github.com/lima-vm/socket_vmnet)
-- [Ubuntu Cloud Images (ARM64)](https://cloud-images.ubuntu.com/)
+- [Debian Cloud Images](https://cloud.debian.org/images/cloud/)
