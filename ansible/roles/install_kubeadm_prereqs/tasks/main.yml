@@ -56,9 +56,16 @@
     mode: '0644'
 
 - name: Add Docker apt repo
-  ansible.builtin.apt_repository:
-    repo: "deb [arch=arm64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian {{ ansible_facts['distribution_release'] }} stable"
-    filename: docker
+  ansible.builtin.deb822_repository:
+    name: docker
+    types: deb
+    uris: https://download.docker.com/linux/debian
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: stable
+    architectures: arm64
+    signed_by: /etc/apt/keyrings/docker.asc
+    state: present
+    enabled: true
 
 - name: Install containerd
   ansible.builtin.apt:
