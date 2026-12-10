@@ -110,6 +110,11 @@ limactl delete vm-dhcp-bootp
 limactl delete vm-dhcp-bootp --force
 ```
 
+## Docs
+
+- [Networking](docs/network.md): how VMs get fixed IPs and names (socket_vmnet, bootpd, /etc/hosts)
+- [Users](docs/users.md): the VM user account, how Ansible logs in, and security notes
+
 ## Roadmap
 
 - Update README to include Makefile and Ansible refactor to move limactl commands into ansible
